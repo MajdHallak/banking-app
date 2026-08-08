@@ -1,6 +1,7 @@
 
 package bryte.web.app.IOBank.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -36,6 +37,7 @@ public class User implements UserDetails {
     private Date dob;
     private long tele;
     private String tag;
+    @JsonIgnore
     private String password;
     private String gender;
     @CreationTimestamp
@@ -45,17 +47,34 @@ public class User implements UserDetails {
 
     private List<String> roles;
 
+    /**
+     * One-to-one relationship with the Card entity, representing the user's card.
+     */
     @OneToOne(mappedBy = "owner")
+    @JsonIgnore
     private Card card;
 
+    /**
+     * One-to-many relationship with the Transaction entity, representing the user's transactions.
+     */
     @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonIgnore
     private List<Transaction> transactions;
 
+    /**
+     * One-to-many relationship with the Account entity, representing the user's accounts.
+     */
+    @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonIgnore
+    private List<Account> accounts;
+
+    /**
+     * Returns a collection of granted authorities based on the user's roles.
+     *
+     * @return Collection of granted authorities.
+     */
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return roles
-                .stream()
-                .map(SimpleGrantedAuthority::new)
-                .collect(Collectors.toList());
+        return roles.stream().map(SimpleGrantedAuthority::new).collect(Collectors.toList());
     }
 }
