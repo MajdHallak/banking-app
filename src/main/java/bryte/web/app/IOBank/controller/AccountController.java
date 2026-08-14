@@ -2,6 +2,7 @@ package bryte.web.app.IOBank.controller;
 
 import bryte.web.app.IOBank.dto.AccountDto;
 import bryte.web.app.IOBank.entity.Account;
+import bryte.web.app.IOBank.entity.Transaction;
 import bryte.web.app.IOBank.entity.User;
 import bryte.web.app.IOBank.service.AccountService;
 import lombok.RequiredArgsConstructor;
@@ -13,7 +14,7 @@ import java.util.List;
 
 
 @RestController
-@RequestMapping("/accounts")
+@RequestMapping ("/accounts")
 @RequiredArgsConstructor
 public class AccountController {
     private final AccountService accountService;
@@ -45,4 +46,11 @@ public class AccountController {
         var user = (User) authentication.getPrincipal();
         return ResponseEntity.ok(accountService.getUserAccounts(user.getUid()));
     }
+
+    @PostMapping ("/transfer")
+    public ResponseEntity<Transaction> transferFunds(@RequestBody TransferDto TransferDto, Authentication authentication) {
+        var user = (User) authentication.getPrincipal();
+        return ResponseEntity.ok(accountService.transferFunds(transferDto, user));
+    }
+
 }
